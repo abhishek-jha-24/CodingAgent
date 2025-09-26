@@ -101,6 +101,8 @@ function getProblemStatement() {
 
 /**
  * Injects the problem title and description into the LeetCode code editor
+ * IMPORTANT: This function COMPLETELY REPLACES all existing code in the editor
+ * with the AI-generated solution. It does NOT append or insert - it replaces everything.
  * @param {string} title - The problem title
  * @param {string} description - The problem description
  */
@@ -213,12 +215,14 @@ async function injectIntoCodeEditor(title, description) {
                 }
             }
             
-            // Replace all existing content with the AI-generated solution
+            // COMPLETELY REPLACE all existing content with the AI-generated solution
             let newContent = '';
             
             if (aiGeneratedCode && aiGeneratedCode.trim() !== '') {
-                // Use only the AI-generated code, no comments
+                // Use only the AI-generated code, completely replacing everything
                 newContent = aiGeneratedCode;
+                console.log('=== COMPLETE REPLACEMENT: AI CODE ONLY ===');
+                console.log('Replacing ALL existing content with AI solution');
             } else {
                 // Fallback to comment block if no AI code
                 const commentBlock = `/*
@@ -232,14 +236,19 @@ ${aiGeneratedCode ? aiGeneratedCode.split('\n').map(line => ' * ' + line).join('
 
 `;
                 newContent = commentBlock;
+                console.log('=== COMPLETE REPLACEMENT: COMMENT BLOCK ===');
+                console.log('Replacing ALL existing content with comment block');
             }
             
             // Try to use Monaco Editor API first
             if (await setEditorCode(newContent)) {
                 console.log('Successfully injected code using Monaco Editor API');
             } else {
-                // Fallback to div content replacement
+                // Fallback to div content replacement (COMPLETE REPLACEMENT)
+                console.log('=== FALLBACK: COMPLETE DIV CONTENT REPLACEMENT ===');
+                console.log('Replacing ALL div content with:', newContent.substring(0, 100) + '...');
                 targetDiv.innerHTML = `<pre style="white-space: pre-wrap; font-family: monospace; margin: 0; padding: 0; background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 4px;">${newContent}</pre>`;
+                console.log('Div content completely replaced');
             }
             
             console.log('Successfully replaced div content with AI solution');
@@ -286,18 +295,24 @@ ${aiGeneratedCode ? aiGeneratedCode.split('\n').map(line => ' * ' + line).join('
         const currentContent = codeEditor.value || '';
         console.log('Current editor content length:', currentContent.length);
         
-        // Replace all existing content with the AI-generated solution
+        // Replace ALL existing content with the AI-generated solution
         let newContent = '';
         
         if (aiGeneratedCode && aiGeneratedCode.trim() !== '') {
-            // Use only the AI-generated code, no comments
+            // Use only the AI-generated code, completely replacing existing content
             newContent = aiGeneratedCode;
+            console.log('=== REPLACING ALL EXISTING CODE WITH AI SOLUTION ===');
+            console.log('AI Generated Code (will replace everything):');
+            console.log(newContent);
         } else {
             // Fallback to comment block if no AI code
             newContent = commentBlock;
+            console.log('=== REPLACING ALL EXISTING CODE WITH COMMENT BLOCK ===');
+            console.log('Comment Block (will replace everything):');
+            console.log(newContent);
         }
         
-        // Use Monaco Editor API for clean code injection
+        // Use Monaco Editor API for complete code replacement
         await setEditorCode(newContent);
         
         // Log only the generated AI solution
@@ -763,12 +778,18 @@ async function setEditorCode(code) {
             textarea.focus();
             textarea.select();
             
-            // Clear existing content first
+            // COMPLETELY CLEAR existing content first
             textarea.value = '';
+            textarea.textContent = '';
+            textarea.innerHTML = '';
+            console.log('=== COMPLETELY CLEARED EXISTING CONTENT ===');
+            console.log('Cleared textarea value length:', textarea.value.length);
             
-            // Simulate proper typing with correct indentation
-            await simulateTyping(textarea, normalizedCode);
-            console.log('Value set to:', textarea.value);
+            // Set the new content directly (complete replacement)
+            textarea.value = normalizedCode;
+            console.log('=== SET NEW CONTENT (COMPLETE REPLACEMENT) ===');
+            console.log('New content length:', textarea.value.length);
+            console.log('New content preview:', textarea.value.substring(0, 100) + '...');
             
             // Trigger input events to notify Monaco
             const events = ['input', 'change', 'keyup', 'paste', 'blur', 'focus'];
